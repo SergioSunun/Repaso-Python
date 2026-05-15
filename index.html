@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario Interactivo de Python</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* Gray-100 */
+        }
+        /* Custom animations for smooth transitions */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .shake {
+            animation: shake 0.5s;
+        }
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="app-container" class="bg-white rounded-2xl shadow-xl p-8 max-w-3xl w-full min-h-[500px] flex flex-col relative overflow-hidden">
+        
+        <!-- PANTALLA DE PORTADA -->
+        <div id="start-screen" class="flex flex-col items-center justify-center h-full text-center fade-in">
+            <h1 class="text-4xl font-bold text-indigo-700 mb-4">🚀 Reto Python: Bachillerato en Ciencias</h1>
+            <p class="text-gray-600 mb-6 max-w-lg mx-auto">
+                Bienvenidas a la prueba interactiva de programación. Demuestra tus conocimientos y habilidades en Python.
+            </p>
+            
+            <div class="bg-indigo-50 rounded-xl p-6 mb-8 text-left w-full max-w-md">
+                <h2 class="font-semibold text-indigo-800 mb-3 border-b border-indigo-200 pb-2">Temas a evaluar:</h2>
+                <ul class="text-sm text-gray-700 space-y-2 list-disc list-inside">
+                    <li>Fundamentos y Características de Python</li>
+                    <li>Variables y Tipos de Datos</li>
+                    <li>Operadores (Aritméticos, Lógicos, Relacionales)</li>
+                    <li>Estructuras Secuenciales</li>
+                    <li>Estructuras Condicionales (if, elif, else)</li>
+                    <li>Análisis e Interpretación de Código Fuente</li>
+                </ul>
+            </div>
+            
+            <div class="flex items-center space-x-4 mb-6">
+                <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">30 Preguntas</span>
+                <span class="bg-purple-100 text-purple-800 text-xs font-semibold px-2.5 py-0.5 rounded">Opción Múltiple</span>
+            </div>
+
+            <button id="start-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full transition duration-300 transform hover:scale-105 shadow-lg">
+                Iniciar Prueba
+            </button>
+        </div>
+
+        <!-- PANTALLA DEL CUESTIONARIO -->
+        <div id="quiz-screen" class="hidden flex-col h-full fade-in">
+            <!-- Header del Quiz -->
+            <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-200">
+                <span id="question-counter" class="text-sm font-semibold text-gray-500 uppercase tracking-wider">Pregunta 1 de 30</span>
+                <span id="score-display" class="text-sm font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">Puntos: 0</span>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-8">
+                <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <!-- Pregunta -->
+            <div class="mb-8">
+                <h2 id="question-text" class="text-2xl font-bold text-gray-800 leading-tight">Texto de la pregunta...</h2>
+                <div id="code-snippet-container" class="mt-4 hidden">
+                    <!-- Contenedor para código fuente si la pregunta lo requiere -->
+                    <pre class="bg-gray-800 text-green-400 p-4 rounded-lg overflow-x-auto font-mono text-sm shadow-inner"><code id="code-snippet"></code></pre>
+                </div>
+            </div>
+
+            <!-- Opciones -->
+            <div id="options-container" class="flex flex-col space-y-3 mb-6 flex-grow">
+                <!-- Los botones de opciones se inyectarán aquí por JS -->
+            </div>
+
+            <!-- Feedback Area (Correcto/Incorrecto) -->
+            <div id="feedback-area" class="hidden p-4 rounded-lg mb-6 text-sm font-medium border-l-4">
+                <!-- El mensaje de feedback se inyectará aquí -->
+            </div>
+
+            <!-- Controles Inferiores -->
+            <div class="mt-auto flex justify-end">
+                <button id="next-btn" class="hidden bg-gray-800 hover:bg-gray-900 text-white font-bold py-2 px-6 rounded-lg transition duration-300 flex items-center">
+                    Siguiente <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- PANTALLA DE RESULTADOS -->
+        <div id="result-screen" class="hidden flex-col items-center justify-center h-full text-center fade-in">
+            <div id="result-icon" class="text-6xl mb-4">🏆</div>
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">¡Prueba Completada!</h2>
+            
+            <div class="my-8 relative">
+                <svg class="w-40 h-40 transform -rotate-90">
+                    <circle cx="80" cy="80" r="70" stroke="currentColor" stroke-width="12" fill="transparent" class="text-gray-200" />
+                    <circle id="score-circle" cx="80" cy="80" r="70" stroke="currentColor" stroke-width="12" fill="transparent" stroke-dasharray="439.8" stroke-dashoffset="439.8" class="text-indigo-600 transition-all duration-1000 ease-out" />
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center flex-col">
+                    <span id="final-score-text" class="text-4xl font-bold text-gray-800">0%</span>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 p-6 rounded-xl w-full max-w-md mb-8 border border-gray-200">
+                <h3 id="result-message-title" class="text-xl font-bold mb-2"></h3>
+                <p id="result-message-desc" class="text-gray-600 text-sm"></p>
+                <div class="mt-4 pt-4 border-t border-gray-200 flex justify-between text-sm">
+                    <span class="text-green-600 font-semibold"><span id="correct-count">0</span> Correctas</span>
+                    <span class="text-red-500 font-semibold"><span id="incorrect-count">0</span> Incorrectas</span>
+                </div>
+            </div>
+
+            <button id="restart-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full transition duration-300">
+                Volver a intentar
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- BASE DE DATOS DE PREGUNTAS (30 Preguntas) ---
+        const questions = [
+            // Fundamentos y Características (1-5)
+            {
+                question: "¿Cuál de las siguientes afirmaciones sobre Python es FALSA?",
+                options: [
+                    "Es un lenguaje compilado, lo que lo hace muy rápido desde el principio.",
+                    "Es un lenguaje de alto nivel, cercano al lenguaje humano.",
+                    "Es multiplataforma, funciona en Windows, Mac y Linux.",
+                    "Es multiparadigma (soporta programación orientada a objetos, imperativa, etc.)."
+                ],
+                correctAnswer: 0,
+                explanation: "Python es un lenguaje INTERPRETADO, no compilado. El código fuente se traduce a bytecode y luego se ejecuta línea por línea por el intérprete, lo que generalmente lo hace más lento en ejecución pura que lenguajes compilados como C++."
+            },
+            {
+                question: "¿Qué significa que Python tiene 'tipado dinámico'?",
+                options: [
+                    "Que las variables deben declararse con su tipo antes de usarse.",
+                    "Que el tipo de una variable se determina en tiempo de ejecución y puede cambiar.",
+                    "Que solo permite usar tipos de datos dinámicos como listas o diccionarios.",
+                    "Que las variables se mueven dinámicamente en la memoria RAM."
+                ],
+                correctAnswer: 1,
+                explanation: "En Python, no declaras el tipo de una variable (ej. 'int x = 5'). Simplemente asignas un valor ('x = 5'), y Python infiere el tipo (entero). Más tarde, puedes asignar un texto a esa misma variable ('x = \"hola\"') y cambiará su tipo dinámicamente."
+            },
+            {
+                question: "El creador original del lenguaje Python es:",
+                options: ["Linus Torvalds", "Bill Gates", "Guido van Rossum", "Dennis Ritchie"],
+                correctAnswer: 2,
+                explanation: "Guido van Rossum creó Python a finales de los años 80 y lo lanzó en 1991."
+            },
+            {
+                question: "¿Cómo se escriben los comentarios de una sola línea en Python?",
+                options: ["// Este es un comentario", "/* Este es un comentario */", "<!-- Este es un comentario -->", "# Este es un comentario"],
+                correctAnswer: 3,
+                explanation: "En Python, el símbolo de almohadilla o numeral '#' indica que el resto de la línea es un comentario y el intérprete lo ignorará."
+            },
+            {
+                question: "¿Por qué se considera a Python altamente legible?",
+                options: [
+                    "Porque usa símbolos matemáticos complejos.",
+                    "Porque obliga al uso de llaves {} para definir bloques de código.",
+                    "Porque utiliza la indentación (espacios al inicio de la línea) para definir la estructura del código.",
+                    "Porque todas las palabras reservadas están en español."
+                ],
+                correctAnswer: 2,
+                explanation: "La característica más distintiva de la sintaxis de Python es el uso de la indentación obligatoria para definir bloques (como dentro de un 'if' o un 'for'), lo que fuerza un estilo visual limpio y legible, reemplazando a las llaves {} de otros lenguajes."
+            },
+
+            // Variables y Tipos de Datos (6-10)
+            {
+                question: "¿Cuál de los siguientes NO es un nombre de variable válido en Python?",
+                options: ["mi_variable_1", "2da_variable", "_variableOculta", "nombreAlumno"],
+                correctAnswer: 1,
+                explanation: "Los nombres de variables en Python no pueden empezar con un número. '2da_variable' dará un error de sintaxis."
+            },
+            {
+                question: "Si asignas `x = 3.1416`, ¿qué tipo de dato es `x`?",
+                options: ["int", "string", "float", "boolean"],
+                correctAnswer: 2,
+                explanation: "El tipo 'float' representa números de punto flotante (números reales con decimales)."
+            },
+            {
+                question: "¿Qué función se utiliza en Python para pedir al usuario que ingrese un dato por teclado?",
+                options: ["print()", "read()", "scan()", "input()"],
+                correctAnswer: 3,
+                explanation: "La función 'input()' pausa la ejecución y espera a que el usuario escriba algo y presione Enter, devolviendo siempre el dato como una cadena de texto (string)."
+            },
+            {
+                question: "Si tienes `edad = input('Ingresa tu edad: ')` y el usuario teclea `18`, ¿cuál es el tipo de dato de la variable `edad`?",
+                options: ["int (entero)", "str (cadena de texto)", "float (decimal)", "Depende de la configuración del sistema"],
+                correctAnswer: 1,
+                explanation: "La función 'input()' SIEMPRE devuelve un string (texto), sin importar si el usuario teclea números. Para hacer operaciones matemáticas, debes convertirlo explícitamente, por ejemplo: int(input(...))."
+            },
+            {
+                question: "¿Qué valor lógico representa el estado 'falso' en Python?",
+                options: ["false (con minúscula)", "False (con mayúscula inicial)", "0 (cero)", "Ambas 'False' y '0' son evaluadas como falsas."],
+                correctAnswer: 3,
+                explanation: "La palabra reservada para el tipo booleano falso es 'False' (con mayúscula). Sin embargo, en un contexto lógico, el número 0 numérico, colecciones vacías (como listas o strings vacíos) y 'None' también se evalúan como falsos."
+            },
+
+            // Operadores (11-15)
+            {
+                question: "¿Cuál es el resultado de la expresión matemática: `10 % 3` en Python?",
+                options: ["3.333", "3", "1", "0"],
+                correctAnswer: 2,
+                explanation: "El operador '%' es el 'módulo'. Devuelve el resto de la división entera. 10 dividido entre 3 es 3, y sobra 1. El resultado es 1."
+            },
+            {
+                question: "¿Qué operador se usa para calcular una potencia (ejemplo: 5 elevado al cuadrado)?",
+                options: ["5 ^ 2", "5 ** 2", "pow: 5, 2", "5 * 2"],
+                correctAnswer: 1,
+                explanation: "En Python, el operador de exponenciación es doble asterisco '**'. El símbolo '^' es para operaciones bit a bit (XOR), lo cual es distinto."
+            },
+            {
+                question: "¿Cuál es la diferencia principal entre el operador `=` y el operador `==`?",
+                options: [
+                    "No hay diferencia, hacen lo mismo.",
+                    "`=` es para variables de texto y `==` para números.",
+                    "`=` se usa para asignar un valor a una variable, y `==` se usa para comparar si dos valores son iguales.",
+                    "`=` compara igualdad y `==` asigna valor."
+                ],
+                correctAnswer: 2,
+                explanation: "El signo simple '=' es el operador de ASIGNACIÓN (ej. 'x = 5' guarda 5 en x). El signo doble '==' es un operador RELACIONAL que evalúa y devuelve True o False (ej. 'if x == 5:' pregunta si x vale 5)."
+            },
+            {
+                question: "En una expresión lógica, ¿qué hace el operador `and`?",
+                options: [
+                    "Devuelve True si AL MENOS UNA de las condiciones es verdadera.",
+                    "Invierte el valor de la condición (de True a False y viceversa).",
+                    "Concatena dos textos.",
+                    "Devuelve True SOLO SI TODAS las condiciones conectadas son verdaderas."
+                ],
+                correctAnswer: 3,
+                explanation: "El operador 'and' (Y lógico) requiere que tanto la condición de la izquierda como la de la derecha sean True para que el resultado global sea True."
+            },
+            {
+                question: "Considera la expresión `x != 10`. ¿Qué significa?",
+                options: ["x es igual a 10", "x es mayor a 10", "x es menor a 10", "x es diferente (distinto) de 10"],
+                correctAnswer: 3,
+                explanation: "El operador '!=' es el operador de desigualdad. Evalúa como True si los valores comparados NO son iguales."
+            },
+
+            // Estructuras Secuenciales (16-18)
+            {
+                question: "En programación, una 'estructura secuencial' significa que:",
+                options: [
+                    "El código puede saltar de una línea a otra al azar.",
+                    "Las instrucciones se ejecutan una detrás de otra, en el orden exacto en que están escritas de arriba hacia abajo.",
+                    "Se repite una secuencia de código múltiples veces.",
+                    "El código toma decisiones basándose en secuencias de números."
+                ],
+                correctAnswer: 1,
+                explanation: "La estructura secuencial es el flujo de control más básico: el intérprete lee y ejecuta la línea 1, luego la 2, luego la 3, y así sucesivamente sin saltos ni repeticiones."
+            },
+            {
+                question: "¿Cuál es el propósito principal de la función `print()`?",
+                options: [
+                    "Enviar un documento a la impresora física conectada a la PC.",
+                    "Leer datos que el usuario teclea.",
+                    "Mostrar información (texto, valores de variables) en la pantalla/consola.",
+                    "Guardar información en un archivo de texto."
+                ],
+                correctAnswer: 2,
+                explanation: "La función 'print()' es la forma estándar de salida en Python, utilizada para mostrar mensajes y resultados en la interfaz del usuario o terminal."
+            },
+            {
+                question: "Si queremos unir dos cadenas de texto (strings) en una sola secuencia, por ejemplo 'Hola' y 'Mundo', ¿qué operador usamos?",
+                options: ["El operador de suma (+)", "El operador punto (.)", "El operador de coma (,)", "El operador 'and'"],
+                correctAnswer: 0,
+                explanation: "El operador '+', cuando se usa con strings, realiza una operación llamada 'concatenación', uniendo los textos uno detrás de otro ('Hola' + 'Mundo' resulta en 'HolaMundo')."
+            },
+
+            // Estructuras Condicionales (19-24)
+            {
+                question: "¿Cuál es la palabra reservada en Python para iniciar una estructura condicional?",
+                options: ["when", "case", "if", "check"],
+                correctAnswer: 2,
+                explanation: "La palabra 'if' (si, condicional) inicia un bloque de código que solo se ejecutará si la condición que le sigue se evalúa como verdadera."
+            },
+            {
+                question: "¿Qué palabra se usa en Python para decir 'y si no, evalúa esta otra condición...' en una estructura de múltiples opciones?",
+                options: ["else if", "elseif", "elif", "otherwise"],
+                correctAnswer: 2,
+                explanation: "En Python, se utiliza 'elif' como una contracción de 'else if'. Permite encadenar múltiples comprobaciones después de un 'if' inicial."
+            },
+            {
+                question: "¿Para qué sirve la instrucción `else` al final de una estructura condicional?",
+                options: [
+                    "Para cerrar el bloque del 'if'.",
+                    "Para ejecutar un bloque de código por defecto cuando TODAS las condiciones 'if' y 'elif' anteriores resultaron ser Falsas.",
+                    "Para repetir el 'if' una vez más.",
+                    "Para definir una variable externa."
+                ],
+                correctAnswer: 1,
+                explanation: "El bloque 'else' (si no) es el camino de descarte. Actúa como una red de seguridad que captura cualquier caso que no haya cumplido ninguna de las condiciones especificadas arriba de él."
+            },
+            {
+                question: "¿Qué elemento de sintaxis es estrictamente OBLIGATORIO colocar al final de la línea que contiene un `if`, `elif` o `else`?",
+                options: ["Un punto y coma (;)", "Un paréntesis de cierre ')'", "Dos puntos (:)", "La palabra 'then'"],
+                correctAnswer: 2,
+                explanation: "Los dos puntos (:) le indican al intérprete de Python que la definición de la condición ha terminado y que en la siguiente línea comienza un nuevo bloque de código indentado."
+            },
+            {
+                question: "Si tienes condicionales anidados (un 'if' dentro de otro 'if'), ¿cómo sabe Python qué código pertenece al 'if' interno y qué código al 'if' externo?",
+                options: [
+                    "Por los corchetes [ ].",
+                    "Por el nivel de indentación (espacios al margen izquierdo).",
+                    "Por números de línea.",
+                    "Python no permite condicionales anidados."
+                ],
+                correctAnswer: 1,
+                explanation: "La indentación es crucial en Python. Un 'if' dentro de otro 'if' debe estar indentado un nivel más a la derecha. Cuando la indentación vuelve hacia la izquierda, el bloque interno termina."
+            },
+            {
+                question: "En una condición, ¿cuándo debes usar comillas?",
+                options: [
+                    "Siempre, para todas las comparaciones.",
+                    "Solo cuando comparas números.",
+                    "Solo cuando estás comparando cadenas de texto (strings).",
+                    "Nunca se usan comillas en un 'if'."
+                ],
+                correctAnswer: 2,
+                explanation: "Si preguntas `if nombre == \"Ana\":`, necesitas comillas porque \"Ana\" es texto puro. Si omites las comillas, Python pensará que Ana es el nombre de una variable, no el valor de texto."
+            },
+
+            // Análisis de Código Fuente (25-30)
+            {
+                question: "Analiza el siguiente código y determina qué imprimirá:",
+                code: "a = 5\nb = 10\nif a > b:\n    print('Rojo')\nelse:\n    print('Azul')",
+                options: ["Rojo", "Azul", "RojoAzul", "Dará un error"],
+                correctAnswer: 1,
+                explanation: "La condición 'a > b' (5 > 10) es Falsa. Por lo tanto, el intérprete salta el bloque del 'if' y ejecuta directamente el bloque del 'else', imprimiendo 'Azul'."
+            },
+            {
+                question: "¿Qué error tiene este bloque de código?",
+                code: "edad = 16\nif edad >= 18\n    print('Eres mayor de edad')",
+                options: [
+                    "La variable edad no se puede llamar así.",
+                    "Falta un punto y coma al final del print.",
+                    "Faltan los dos puntos (:) al final de la línea del 'if'.",
+                    "La condición es incorrecta, debería ser =="
+                ],
+                correctAnswer: 2,
+                explanation: "Para que la sintaxis de la estructura condicional sea correcta, siempre se requieren los dos puntos ':' justo después de la condición (if edad >= 18:)."
+            },
+            {
+                question: "¿Qué mostrará en pantalla el siguiente fragmento?",
+                code: "x = 8\nif x % 2 == 0:\n    print('Par')\nelif x % 3 == 0:\n    print('Múltiplo de 3')\nelse:\n    print('Otro')",
+                options: ["Par", "Múltiplo de 3", "Par y Múltiplo de 3", "Otro"],
+                correctAnswer: 0,
+                explanation: "El código evalúa la primera condición: 8 dividido 2 da resto 0, por lo tanto '8 % 2 == 0' es True. Imprime 'Par'. Importante: En una estructura if-elif-else, cuando una condición se cumple, las demás ya NO se evalúan, aunque también pudieran ser ciertas."
+            },
+            {
+                question: "Un alumno quiere sumar dos números ingresados por el usuario. Su código es: \n`n1 = input('Num1:')`\n`n2 = input('Num2:')`\n`print(n1 + n2)`\nSi ingresa 5 y 4, ¿qué sale?",
+                options: ["9", "5 + 4", "54", "Da un error matemático"],
+                correctAnswer: 2,
+                explanation: "Como `input()` devuelve texto (strings), las variables n1 y n2 contienen los textos '5' y '4'. Al usar '+' con textos, se concatenan (se pegan), resultando en '54'. Debió usar int(input(...))."
+            },
+            {
+                question: "Analiza esta lógica. ¿Qué valor debe tener la variable 'nota' para que imprima 'Aprobado'?",
+                code: "if nota < 60:\n    print('Reprobado')\nelif nota >= 90:\n    print('Excelente')\nelse:\n    print('Aprobado')",
+                options: ["Cualquier número menor a 60.", "Solo el número 90.", "Cualquier número mayor a 100.", "Cualquier número desde 60 hasta 89."],
+                correctAnswer: 3,
+                explanation: "Para llegar al 'else', las condiciones anteriores deben ser Falsas. Es decir, 'nota' NO puede ser menor a 60 (así que es >= 60), y tampoco puede ser >= 90 (así que es < 90). Por tanto, cubre el rango de 60 a 89."
+            },
+            {
+                question: "Considera el siguiente código. ¿Se imprimirá 'Acceso permitido'?",
+                code: "tiene_permiso = False\nes_admin = True\n\nif tiene_permiso or es_admin:\n    print('Acceso permitido')",
+                options: [
+                    "Sí, porque usamos el operador 'or' y 'es_admin' es Verdadero.",
+                    "No, porque 'tiene_permiso' es Falso.",
+                    "Dará error porque mezclamos mayúsculas y minúsculas.",
+                    "No, porque el operador 'or' requiere que ambas sean verdaderas."
+                ],
+                correctAnswer: 0,
+                explanation: "El operador lógico 'or' (O lógico) devuelve True si AL MENOS UNA de las dos condiciones es True. Como 'es_admin' es True, la condición global se cumple y el bloque se ejecuta."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answeredQuestions = 0;
+
+        // Elementos del DOM
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        
+        const questionCounterEl = document.getElementById('question-counter');
+        const scoreDisplayEl = document.getElementById('score-display');
+        const progressBarEl = document.getElementById('progress-bar');
+        
+        const questionTextEl = document.getElementById('question-text');
+        const codeSnippetContainer = document.getElementById('code-snippet-container');
+        const codeSnippetEl = document.getElementById('code-snippet');
+        const optionsContainer = document.getElementById('options-container');
+        
+        const feedbackArea = document.getElementById('feedback-area');
+        const nextBtn = document.getElementById('next-btn');
+
+        document.getElementById('start-btn').addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', loadNextQuestion);
+        document.getElementById('restart-btn').addEventListener('click', resetQuiz);
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            quizScreen.classList.add('flex');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const currentQ = questions[currentQuestionIndex];
+            
+            // Actualizar UI
+            questionCounterEl.textContent = `Pregunta ${currentQuestionIndex + 1} de ${questions.length}`;
+            updateProgress();
+            
+            // Resetear áreas
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            optionsContainer.innerHTML = '';
+            
+            // Set text
+            questionTextEl.textContent = currentQ.question;
+            
+            // Manejar bloque de código si existe
+            if (currentQ.code) {
+                codeSnippetContainer.classList.remove('hidden');
+                codeSnippetEl.textContent = currentQ.code;
+            } else {
+                codeSnippetContainer.classList.add('hidden');
+            }
+
+            // Crear botones de opciones
+            currentQ.options.forEach((optionText, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-4 rounded-xl border-2 border-gray-200 hover:border-indigo-400 hover:bg-indigo-50 font-medium text-gray-700 transition duration-200 relative group';
+                
+                // Letra para la opción (A, B, C, D)
+                const letter = String.fromCharCode(65 + index);
+                
+                btn.innerHTML = `
+                    <div class="flex items-center">
+                        <span class="bg-gray-100 text-gray-600 rounded w-8 h-8 flex items-center justify-center mr-4 font-bold group-hover:bg-indigo-200 group-hover:text-indigo-700 transition-colors">${letter}</span>
+                        <span>${optionText}</span>
+                    </div>
+                `;
+                
+                btn.onclick = () => selectOption(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(selectedIndex, selectedBtn) {
+            // Deshabilitar todos los botones para evitar múltiples clics
+            const buttons = optionsContainer.querySelectorAll('button');
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:border-indigo-400', 'hover:bg-indigo-50', 'cursor-pointer');
+                btn.classList.add('cursor-not-allowed', 'opacity-80');
+            });
+
+            const currentQ = questions[currentQuestionIndex];
+            const isCorrect = selectedIndex === currentQ.correctAnswer;
+
+            // Mostrar botón siguiente
+            nextBtn.classList.remove('hidden');
+
+            if (isCorrect) {
+                score++;
+                scoreDisplayEl.textContent = `Puntos: ${score}`;
+                
+                // Estilar botón seleccionado como correcto
+                selectedBtn.classList.remove('border-gray-200');
+                selectedBtn.classList.add('border-green-500', 'bg-green-50', 'text-green-800');
+                
+                showFeedback(true, "¡Excelente! Respuesta correcta.");
+            } else {
+                // Estilar botón seleccionado como incorrecto
+                selectedBtn.classList.remove('border-gray-200');
+                selectedBtn.classList.add('border-red-500', 'bg-red-50', 'text-red-800', 'shake');
+                
+                // Resaltar la respuesta que era correcta
+                const correctBtn = buttons[currentQ.correctAnswer];
+                correctBtn.classList.remove('border-gray-200');
+                correctBtn.classList.add('border-green-500', 'border-dashed');
+                
+                showFeedback(false, currentQ.explanation);
+            }
+        }
+
+        function showFeedback(isCorrect, message) {
+            feedbackArea.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'border-green-500', 'bg-red-100', 'text-red-800', 'border-red-500');
+            
+            if (isCorrect) {
+                feedbackArea.classList.add('bg-green-100', 'text-green-800', 'border-green-500');
+                feedbackArea.innerHTML = `<strong>¡Correcto!</strong> ${message}`;
+            } else {
+                feedbackArea.classList.add('bg-red-100', 'text-red-800', 'border-red-500');
+                feedbackArea.innerHTML = `<strong>Incorrecto.</strong> <span class="block mt-1 text-red-700">${message}</span>`;
+            }
+            
+            // Animación suave de aparición
+            feedbackArea.classList.add('fade-in');
+            setTimeout(() => feedbackArea.classList.remove('fade-in'), 500);
+        }
+
+        function loadNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function updateProgress() {
+            const percentage = (currentQuestionIndex / questions.length) * 100;
+            progressBarEl.style.width = `${percentage}%`;
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            quizScreen.classList.remove('flex');
+            resultScreen.classList.remove('hidden');
+            resultScreen.classList.add('flex');
+
+            const percentage = Math.round((score / questions.length) * 100);
+            const incorrectCount = questions.length - score;
+
+            // Animar el círculo de progreso
+            const scoreCircle = document.getElementById('score-circle');
+            const circumference = 439.8; // 2 * pi * r (r=70)
+            const offset = circumference - (percentage / 100) * circumference;
+            
+            // Pequeño timeout para que la animación CSS se active
+            setTimeout(() => {
+                scoreCircle.style.strokeDashoffset = offset;
+                animateValue("final-score-text", 0, percentage, 1000, "%");
+            }, 100);
+
+            // Determinar mensaje según puntuación
+            const titleEl = document.getElementById('result-message-title');
+            const descEl = document.getElementById('result-message-desc');
+            const iconEl = document.getElementById('result-icon');
+
+            if (percentage >= 90) {
+                titleEl.textContent = "¡Sobresaliente! 🌟";
+                titleEl.className = "text-xl font-bold mb-2 text-green-600";
+                descEl.textContent = "Demuestras un dominio excelente de los fundamentos de Python. ¡Estás lista para programar proyectos increíbles!";
+                iconEl.textContent = "🏆";
+                scoreCircle.classList.replace('text-indigo-600', 'text-green-500');
+            } else if (percentage >= 70) {
+                titleEl.textContent = "¡Muy buen trabajo! 👍";
+                titleEl.className = "text-xl font-bold mb-2 text-blue-600";
+                descEl.textContent = "Tienes una base sólida. Repasa los conceptos donde fallaste y serás una experta en programación en poco tiempo.";
+                iconEl.textContent = "👏";
+                scoreCircle.classList.replace('text-indigo-600', 'text-blue-500');
+            } else if (percentage >= 50) {
+                titleEl.textContent = "¡Bien, pero puedes mejorar! 📚";
+                titleEl.className = "text-xl font-bold mb-2 text-yellow-600";
+                descEl.textContent = "Has comprendido algunos conceptos, pero necesitas repasar estructuras condicionales y tipos de datos. ¡No te rindas!";
+                iconEl.textContent = "💪";
+                scoreCircle.classList.replace('text-indigo-600', 'text-yellow-500');
+            } else {
+                titleEl.textContent = "¡Hay que seguir practicando! 💻";
+                titleEl.className = "text-xl font-bold mb-2 text-red-600";
+                descEl.textContent = "La programación requiere práctica. Te recomiendo volver a revisar los apuntes sobre variables y lógica secuencial.";
+                iconEl.textContent = "📚";
+                scoreCircle.classList.replace('text-indigo-600', 'text-red-500');
+            }
+
+            document.getElementById('correct-count').textContent = score;
+            document.getElementById('incorrect-count').textContent = incorrectCount;
+        }
+
+        function animateValue(id, start, end, duration, suffix) {
+            const obj = document.getElementById(id);
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                obj.innerHTML = Math.floor(progress * (end - start) + start) + suffix;
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        function resetQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            scoreDisplayEl.textContent = `Puntos: 0`;
+            
+            // Reset circle animation styling
+            const scoreCircle = document.getElementById('score-circle');
+            scoreCircle.classList.remove('text-green-500', 'text-blue-500', 'text-yellow-500', 'text-red-500');
+            scoreCircle.classList.add('text-indigo-600');
+            scoreCircle.style.strokeDashoffset = 439.8;
+            
+            resultScreen.classList.add('hidden');
+            resultScreen.classList.remove('flex');
+            
+            startScreen.classList.remove('hidden');
+            startScreen.classList.add('flex');
+        }
+
+    </script>
+</body>
+</html>
